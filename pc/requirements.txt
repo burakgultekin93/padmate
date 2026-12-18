@@ -1,0 +1,6 @@
+aiohttp>=3.9
+qrcode>=7.4
+cryptography>=41
+pillow>=10
+pystray>=0.19
+vgamepad>=0.1.0; sys_platform == "win32"

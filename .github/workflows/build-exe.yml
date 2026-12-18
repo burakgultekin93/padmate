@@ -1,0 +1,44 @@
+name: PadMate.exe derle
+
+on:
+  push:
+    branches: [main]
+    paths: ["pc/**", ".github/workflows/build-exe.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      VGAMEPAD_SKIP_VIGEMBUS_INSTALL: "true"   # CI'da surucu kurulum penceresi acilmasin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Paketleri kur
+        working-directory: pc
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Exe olustur
+        working-directory: pc
+        run: pyinstaller --noconfirm --onefile --noconsole --name PadMate --add-data "controller.html;." --collect-all vgamepad tray.py
+
+      - name: Release'e yukle
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete pc-latest --yes --cleanup-tag || true
+          gh release create pc-latest pc/dist/PadMate.exe \
+            --title "PadMate PC (Windows)" \
+            --notes "Windows için PadMate PC programı. İndir, çalıştır, ekrandaki QR kodu PadMate iPhone uygulamasıyla okut." \
+            --latest

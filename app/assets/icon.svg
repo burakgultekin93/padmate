@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+ <defs>
+  <radialGradient id="bg" cx="30%" cy="20%" r="95%">
+   <stop offset="0" stop-color="#2a2f6e"/><stop offset=".55" stop-color="#121433"/><stop offset="1" stop-color="#07081a"/>
+  </radialGradient>
+  <radialGradient id="glow2" cx="80%" cy="90%" r="60%"><stop offset="0" stop-color="#ff4dd2" stop-opacity=".35"/><stop offset="1" stop-color="#ff4dd2" stop-opacity="0"/></radialGradient>
+  <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7aa2ff"/><stop offset=".5" stop-color="#8b6bff"/><stop offset="1" stop-color="#d45cff"/></linearGradient>
+  <filter id="neon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <rect width="1024" height="1024" fill="url(#bg)"/>
+ <rect width="1024" height="1024" fill="url(#glow2)"/>
+ <g opacity=".07" stroke="#fff" stroke-width="2">
+  <path d="M0 256H1024M0 512H1024M0 768H1024M256 0V1024M512 0V1024M768 0V1024"/>
+ </g>
+ <!-- gamepad govdesi -->
+ <path filter="url(#neon)" fill="none" stroke="url(#body)" stroke-width="34" stroke-linejoin="round"
+  d="M300 330 H724 C820 330 872 390 892 480 L940 690 C962 790 880 850 815 790 L720 700 H304 L209 790 C144 850 62 790 84 690 L132 480 C152 390 204 330 300 330 Z"/>
+ <!-- sol cubuk -->
+ <circle cx="330" cy="505" r="74" fill="none" stroke="#7aa2ff" stroke-width="22" filter="url(#soft)"/>
+ <circle cx="330" cy="505" r="30" fill="#7aa2ff" filter="url(#soft)"/>
+ <!-- ABXY -->
+ <g filter="url(#soft)">
+  <circle cx="700" cy="440" r="34" fill="#ffc83a"/>
+  <circle cx="770" cy="505" r="34" fill="#ff5a52"/>
+  <circle cx="630" cy="505" r="34" fill="#4c8dff"/>
+  <circle cx="700" cy="570" r="34" fill="#3ccf6e"/>
+ </g>
+ <!-- iki oyuncu noktasi -->
+ <g filter="url(#soft)"><circle cx="472" cy="610" r="16" fill="#4c8dff"/><circle cx="552" cy="610" r="16" fill="#ff5a52"/></g>
+</svg>

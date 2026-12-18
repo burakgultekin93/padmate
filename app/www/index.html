@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PadMate">
+<meta name="theme-color" content="#0b0d12">
+<title>PadMate</title>
+<style>
+  :root{--acc:#6c8cff;--acc2:#a78bfa;--bg1:#0d1020;--bg2:#05060c}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:none}
+  html,body{margin:0;height:100%;color:#eef1fb;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none;background:var(--bg2)}
+  #pad{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background:radial-gradient(120vh 80vh at 15% 85%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),
+               radial-gradient(120vh 80vh at 85% 85%,color-mix(in srgb,var(--acc2) 20%,transparent),transparent 70%),
+               linear-gradient(180deg,var(--bg1),var(--bg2));transition:background .4s}
+  #pad::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:4vh 4vh;pointer-events:none}
+  .abs{position:absolute}
+  .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;border-radius:50%;line-height:1.05;text-align:center;color:#dfe5f7;
+    background:linear-gradient(180deg,#2a3049,#191d2e);border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 .8vh 0 #0a0c15,0 1.2vh 2.5vh rgba(0,0,0,.55),inset 0 .4vh .6vh rgba(255,255,255,.12);
+    transition:transform .06s,box-shadow .06s,filter .06s}
+  .btn.on{transform:translateY(.7vh);box-shadow:0 .1vh 0 #0a0c15,0 0 3vh color-mix(in srgb,var(--c,var(--acc)) 70%,transparent),inset 0 .4vh .6vh rgba(255,255,255,.2);filter:brightness(1.25)}
+  .btn .hn{font-size:2.2vh;font-weight:700;opacity:.85;margin-top:.5vh;white-space:nowrap;letter-spacing:.02em}
+  .btn .hn:empty{display:none}
+  .sm{border-radius:3vh;font-size:2.8vh;height:7.5vh;min-width:13vh;padding:0 2vh;font-weight:700}
+  /* Cubuklar */
+  .stick{width:38vh;height:38vh;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.03) 0 45%,rgba(255,255,255,.06) 46%,transparent 47%),radial-gradient(circle at 50% 40%,#1c2136,#0c0f1a 70%);
+    border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1vh 3vh rgba(0,0,0,.7),0 0 0 .6vh rgba(255,255,255,.03)}
+  .knob{position:absolute;left:50%;top:50%;width:17vh;height:17vh;margin:-8.5vh 0 0 -8.5vh;border-radius:50%;
+    background:radial-gradient(circle at 40% 30%,#5a6890,#2b3352 60%,#1d2238);border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 1.5vh 3vh rgba(0,0,0,.6),inset 0 -1vh 2vh rgba(0,0,0,.35)}
+  .knob::after{content:"";position:absolute;inset:22%;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.07) 0 .4vh,transparent .4vh .9vh)}
+  .stick.on{box-shadow:inset 0 1vh 3vh rgba(0,0,0,.7),0 0 4vh color-mix(in srgb,var(--acc) 45%,transparent)}
+  .stick.on .knob{background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--acc) 80%,white),var(--acc) 55%,color-mix(in srgb,var(--acc) 60%,black))}
+  #ls{left:4vw;bottom:6vh}
+  #rs{left:calc(50% + 3vh);bottom:6vh}
+  /* D-pad */
+  #dpad{left:calc(50% - 31vh);bottom:8vh;width:30vh;height:30vh;filter:drop-shadow(0 1.2vh 1.5vh rgba(0,0,0,.6))}
+  #dpad i{position:absolute;background:linear-gradient(180deg,#2a3049,#191d2e);border:1px solid rgba(255,255,255,.1);border-radius:1.6vh}
+  #dpad i.on{background:var(--acc);box-shadow:0 0 2.5vh var(--acc)}
+  #dpad .u{left:10vh;top:0;width:10vh;height:12vh}
+  #dpad .d{left:10vh;bottom:0;width:10vh;height:12vh}
+  #dpad .l{left:0;top:10vh;width:12vh;height:10vh}
+  #dpad .r{right:0;top:10vh;width:12vh;height:10vh}
+  #dpad .c{left:9.6vh;top:9.6vh;width:10.8vh;height:10.8vh;border:0;border-radius:0}
+  /* ABXY - Xbox renkleri */
+  #face{right:4vw;bottom:6vh;width:40vh;height:40vh}
+  #face .btn{position:absolute;width:15vh;height:15vh;font-size:6vh}
+  #face .btn .lb{color:var(--c);text-shadow:0 0 1.5vh color-mix(in srgb,var(--c) 60%,transparent)}
+  #face .btn.on{background:var(--c)}#face .btn.on .lb{color:#fff;text-shadow:none}
+  #bA{--c:#3ccf6e;left:12.5vh;bottom:0}#bB{--c:#ff5a52;right:0;top:12.5vh}#bX{--c:#4c8dff;left:0;top:12.5vh}#bY{--c:#ffc83a;left:12.5vh;top:0}
+  /* Omuz tuslari */
+  #lt{left:3vw;top:3vh}#lb{left:calc(3vw + 20vh);top:3vh}
+  #rt{right:3vw;top:3vh}#rb{right:calc(3vw + 20vh);top:3vh}
+  #lt,#lb,#rt,#rb{width:18vh;height:12vh;border-radius:2.2vh 2.2vh 3.5vh 3.5vh;font-size:3.4vh}
+  #lt,#rt{border-radius:3.5vh 3.5vh 2.2vh 2.2vh}
+  /* Ust orta */
+  #top{left:50%;top:3vh;transform:translateX(-50%);display:flex;gap:1.8vh;align-items:center;padding:1vh;border-radius:5vh;
+    background:rgba(20,24,40,.55);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  #top .sm{box-shadow:0 .5vh 0 #0a0c15}
+  #badge{font-size:3vh;font-weight:700;padding:1.3vh 2.4vh;border-radius:3vh;background:rgba(0,0,0,.35);min-width:15vh;text-align:center;white-space:nowrap;display:flex;align-items:center;gap:1vh;justify-content:center}
+  #badge::before{content:"";width:1.4vh;height:1.4vh;border-radius:50%;background:#ffb020;box-shadow:0 0 1.5vh #ffb020;animation:pulse 1.2s infinite}
+  #badge.ok{color:#8ff0b3}#badge.ok::before{background:#3ccf6e;box-shadow:0 0 1.5vh #3ccf6e;animation:none}
+  #badge.err{color:#ff9a94}#badge.err::before{background:#ff5a52;box-shadow:0 0 1.5vh #ff5a52}
+  @keyframes pulse{50%{opacity:.3}}
+  #gear{min-width:7.5vh;padding:0;font-size:3.6vh}
+  #modename{left:50%;top:14.5vh;transform:translateX(-50%);font-size:2.4vh;font-weight:800;letter-spacing:.25em;text-transform:uppercase;white-space:nowrap;
+    color:var(--acc);text-shadow:0 0 2vh color-mix(in srgb,var(--acc) 60%,transparent)}
+
+  /* --- Oyun temalari --- */
+  .m-full{--acc:#6c8cff;--acc2:#a78bfa}
+  .m-oc2{--acc:#ff8a3d;--acc2:#ff4d6d}
+  .m-itt{--acc:#3dd6c6;--acc2:#ff7ab6}
+  .m-pummel{--acc:#ff4dd2;--acc2:#7c5cff}
+  /* Overcooked 2: buyuk sol cubuk + buyuk A/X */
+  .m-oc2 #ls{width:48vh;height:48vh}
+  .m-oc2 #ls .knob{width:20vh;height:20vh;margin:-10vh 0 0 -10vh}
+  .m-oc2 #face{width:48vh;height:42vh}
+  .m-oc2 #bA{left:auto;right:0;bottom:0;width:23vh;height:23vh;font-size:7.5vh}
+  .m-oc2 #bX{left:0;top:auto;bottom:0;width:23vh;height:23vh;font-size:7.5vh}
+  .m-oc2 #bB{left:15.5vh;right:auto;top:0;width:17vh;height:17vh}
+  .m-oc2 #bY{left:auto;right:0;top:0;width:12vh;height:12vh;font-size:4.5vh}
+  .m-oc2 .btn .hn{font-size:2.5vh}
+
+  /* Mod secici */
+  #picker{display:none;position:fixed;inset:0;z-index:8;padding:5vh 5vw;flex-direction:column;align-items:center;justify-content:center;gap:3.5vh;
+    background:radial-gradient(100vh 70vh at 50% 0%,rgba(108,140,255,.18),transparent),rgba(5,6,12,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  #picker.open{display:flex;animation:fade .2s}
+  @keyframes fade{from{opacity:0;transform:scale(.98)}}
+  #picker h2{margin:0;font-size:5vh;font-weight:800;background:linear-gradient(90deg,#fff,#b9c6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #cards{display:grid;grid-template-columns:1fr 1fr;gap:2.5vh;width:min(100%,135vh)}
+  .card{position:relative;overflow:hidden;display:flex;gap:2.5vh;align-items:center;background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.1);border-radius:3vh;padding:2.4vh 3vh;cursor:pointer;transition:transform .1s}
+  .card:active{transform:scale(.97)}
+  .card::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--a),var(--b));opacity:.14}
+  .card .ic{position:relative;flex:none;width:10vh;height:10vh;border-radius:2.5vh;display:flex;align-items:center;justify-content:center;font-size:5.5vh;
+    background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 1vh 2.5vh color-mix(in srgb,var(--a) 45%,transparent)}
+  .card .tx{position:relative}
+  .card b{display:block;font-size:3.8vh;margin-bottom:.6vh}
+  .card span{font-size:2.5vh;color:#aab5d6;line-height:1.3}
+  .card.sel{border-color:var(--a);box-shadow:0 0 0 .3vh var(--a),0 0 4vh color-mix(in srgb,var(--a) 35%,transparent)}
+  #pclose{font-size:2.8vh;font-weight:700;color:#cdd6f4;padding:1.5vh 5vh;border:1px solid rgba(255,255,255,.15);border-radius:3vh;cursor:pointer;background:rgba(255,255,255,.04)}
+
+  #rotate{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0d1020,#05060c);z-index:9;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:700;padding:30px;gap:14px}
+  #rotate .ph{font-size:56px;animation:rot 1.8s ease-in-out infinite}
+  @keyframes rot{50%{transform:rotate(90deg)}}
+  #rotate small{font-weight:500;color:#9aa6c8;font-size:15px;line-height:1.4}
+  @media (orientation:portrait){#rotate{display:flex}}
+
+  /* ---- v3 eklemeleri ---- */
+  .hide{display:none!important}
+  #ls,#rs,#face,#dpad{transform:scale(var(--sz,1))}
+  #ls,#rs{transform-origin:bottom left}#face{transform-origin:bottom right}#dpad{transform-origin:bottom center}
+  .stick.float{transform-origin:center center!important}
+  #lzone{position:absolute;left:0;top:18vh;bottom:0;width:34vw;display:none;z-index:1}
+  .floaton #lzone{display:block}
+  .floaton #ls{pointer-events:none;opacity:.45;transition:opacity .15s}
+  .floaton #ls.on{opacity:1}
+  .nodpad #lzone{width:46vw}
+  /* Solak */
+  .lefty #ls{left:auto;right:4vw;transform-origin:bottom right}
+  .lefty #face{right:auto;left:4vw;transform-origin:bottom left}
+  .lefty #rs{left:auto;right:calc(50% + 3vh);transform-origin:bottom right}
+  .lefty #dpad{left:auto;right:calc(50% - 31vh)}
+  .lefty #lzone{left:auto;right:0}
+  /* Oyuncu rengi seridi */
+  #pad::after{content:"";position:absolute;left:0;right:0;top:0;height:.8vh;background:var(--pc,transparent);box-shadow:0 0 3vh var(--pc,transparent);pointer-events:none}
+  #badge i{display:none}
+  /* Pummel dev A */
+  .giantA #face{left:50%!important;right:auto!important;bottom:auto!important;top:56%;width:62vh;height:62vh;transform:translate(-50%,-50%)!important}
+  .giantA #bA{left:0!important;top:0!important;width:62vh!important;height:62vh!important;font-size:22vh!important}
+  #sub{font-size:2.6vh;min-width:16vh}
+  /* Bildirim */
+  #toast{position:fixed;left:50%;bottom:4vh;transform:translate(-50%,3vh);opacity:0;z-index:20;padding:1.6vh 3vh;border-radius:3vh;font-size:3vh;font-weight:700;
+    background:rgba(20,24,40,.9);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);transition:all .25s;pointer-events:none;white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  /* Secici: sekmeler + ayarlar */
+  #picker{overflow-y:auto;justify-content:flex-start;padding-top:4vh}
+  #picker,#picker *{touch-action:pan-y}
+  #ptabs{display:flex;gap:1.5vh;background:rgba(255,255,255,.05);padding:.8vh;border-radius:4vh;border:1px solid rgba(255,255,255,.08)}
+  #ptabs div{font-size:3vh;font-weight:800;padding:1.4vh 4vh;border-radius:3vh;color:#aab5d6;cursor:pointer}
+  #ptabs div.sel{background:linear-gradient(135deg,#6c8cff,#a78bfa);color:#fff}
+  .card .go{position:relative;margin-left:auto;flex:none;font-size:2.4vh;font-weight:800;padding:1.2vh 2vh;border-radius:2vh;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);white-space:nowrap}
+  #sets{display:none;width:min(100%,135vh);grid-template-columns:1fr 1fr;gap:1.8vh 3vh}
+  #sets.open{display:grid}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:2vh;padding:1.6vh 2.2vh;border-radius:2.2vh;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+  .row label{font-size:2.6vh;font-weight:700;color:#dfe5f7}
+  .row small{display:block;font-size:2vh;font-weight:500;color:#8d98bb;margin-top:.3vh}
+  .seg{display:flex;background:rgba(0,0,0,.35);border-radius:2vh;padding:.5vh;flex:none}
+  .seg div{font-size:2.3vh;font-weight:800;padding:1vh 1.8vh;border-radius:1.6vh;color:#8d98bb;cursor:pointer;white-space:nowrap}
+  .seg div.sel{background:#6c8cff;color:#fff}
+  #notice{display:none;grid-column:1/-1;font-size:2.4vh;line-height:1.4;color:#ffd58a;background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.35);border-radius:2vh;padding:1.6vh 2.2vh}
+  #notice a{color:#fff;font-weight:800}
+
+  /* Baglanma ekrani (iPhone uygulamasi) */
+  #connect{display:none;position:fixed;inset:0;z-index:15;align-items:center;justify-content:center;gap:6vw;padding:5vh 6vw;
+    background:radial-gradient(90vh 70vh at 20% 10%,rgba(108,140,255,.28),transparent),radial-gradient(90vh 70vh at 90% 100%,rgba(255,77,210,.2),transparent),#06070f}
+  #connect.open{display:flex}
+  #connect,#connect *{touch-action:manipulation;user-select:text;-webkit-user-select:text}
+  #connect .brand{text-align:center}
+  #connect .brand img{width:30vh;height:30vh;border-radius:7vh;box-shadow:0 3vh 8vh rgba(108,140,255,.35)}
+  #connect .brand h1{margin:2.5vh 0 .5vh;font-size:6.5vh;font-weight:900;letter-spacing:-.02em}
+  #connect .brand p{margin:0;color:#aab5d6;font-size:2.8vh}
+  #connect .box{width:min(52vw,80vh);display:flex;flex-direction:column;gap:2.2vh}
+  #connect .big{font-size:3.6vh;font-weight:800;padding:2.6vh;border-radius:3vh;text-align:center;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#6c8cff,#a78bfa);box-shadow:0 1.5vh 4vh rgba(108,140,255,.4)}
+  #connect .or{text-align:center;color:#6f7aa0;font-size:2.4vh}
+  #connect input{width:100%;font-size:3.2vh;padding:2vh 2.4vh;border-radius:2.2vh;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;outline:none}
+  #connect .row2{display:flex;gap:1.6vh}
+  #connect .sec{font-size:3vh;font-weight:800;padding:2vh 3vh;border-radius:2.2vh;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;text-align:center;white-space:nowrap}
+  #connect .help{font-size:2.3vh;color:#8d98bb;line-height:1.45}
+  #connect .err{color:#ff9a94;font-size:2.5vh;min-height:3vh}
+</style>
+</head>
+<body>
+<div id="rotate"><div class="ph">📱</div>Telefonu yatay çevir<small>En iyi deneyim için Paylaş → "Ana Ekrana Ekle" ile tam ekran aç.</small></div>
+
+<div id="picker">
+  <div id="ptabs"><div data-tab="games" class="sel">🎮 Oyun</div><div data-tab="sets">⚙ Ayarlar</div></div>
+  <div id="cards"></div>
+  <div id="sets"></div>
+  <div id="pclose">Kapat</div>
+</div>
+<div id="toast"></div>
+<div id="connect">
+  <div class="brand"><img src="icon.png" alt=""><h1>PadMate</h1><p>Telefonun, PC'nin gamepad'i</p></div>
+  <div class="box">
+    <div class="big" id="cScan">📷 PC'deki QR'ı okut</div>
+    <div class="or">ya da elle gir</div>
+    <div class="row2"><input id="cHost" placeholder="PC adresi (örn. 192.168.1.20)" inputmode="decimal" autocapitalize="off" autocorrect="off">
+      <input id="cKey" placeholder="Kod" style="width:40%" autocapitalize="off" autocorrect="off"></div>
+    <div class="sec" id="cGo">Bağlan</div>
+    <div class="err" id="cErr"></div>
+    <div class="help">PC'de PadMate programını çalıştır; açılan sayfadaki QR'ı okut. Telefon ve PC aynı Wi-Fi'de olmalı.</div>
+  </div>
+</div>
+
+<div id="pad">
+  <div id="lt" class="abs btn" data-b="LT">LT</div>
+  <div id="lb" class="abs btn" data-b="LB">LB</div>
+  <div id="rb" class="abs btn" data-b="RB">RB</div>
+  <div id="rt" class="abs btn" data-b="RT">RT</div>
+
+  <div id="top" class="abs">
+    <div class="btn sm" data-b="BACK">Back</div>
+    <div id="gear" class="btn sm">⚙</div>
+    <div id="badge">Bağlanıyor…</div>
+    <div id="sub" class="btn sm hide">Düzen</div>
+    <div class="btn sm" data-b="START">Start</div>
+  </div>
+  <div id="modename" class="abs"></div>
+
+  <div id="lzone"></div>
+  <div id="ls" class="abs stick"><div class="knob"></div></div>
+  <div id="dpad" class="abs"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+  <div id="rs" class="abs stick"><div class="knob"></div></div>
+
+  <div id="face" class="abs">
+    <div id="bY" class="btn" data-b="Y">Y</div>
+    <div id="bX" class="btn" data-b="X">X</div>
+    <div id="bB" class="btn" data-b="B">B</div>
+    <div id="bA" class="btn" data-b="A">A</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const held = new Set();
+  const axes = {lx:0, ly:0, rx:0, ry:0};
+  let ws = null, lastSent = '', queued = false, httpsPort = null, token = '';
+  const pad = $('pad'), badge = $('badge');
+  const NATIVE = window.PM || null;   // iPhone uygulamasi icindeyse dolu
+  let key = new URLSearchParams(location.search).get('k') || '';
+  let host = location.host;
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem('gp.' + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+    set(k, v){ try { localStorage.setItem('gp.' + k, JSON.stringify(v)); } catch(e){} }
+  };
+  // Her telefonun kalici kimligi: kopup gelince ayni oyuncu numarasini alir
+  let clientId = store.get('id', null);
+  if (!clientId){ clientId = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('id', clientId); }
+  if (NATIVE){ const pc = store.get('pc', null); host = pc ? pc.host : ''; key = pc ? pc.k : ''; }
+
+  // ---------------------------------------------------------------- oyun modlari
+  const MODES = {
+    full:   {name:'Tam Gamepad', ic:'🎮', a:'#6c8cff', b:'#a78bfa',
+             desc:'Tüm tuşlar: 2 çubuk, D-pad, ABXY, omuz tuşları.', hide:[], labels:{}},
+    oc2:    {name:'Overcooked 2', ic:'🍳', a:'#ff8a3d', b:'#ff4d6d', steam:true,
+             desc:'Büyük sol çubuk, Al/Bırak, Doğra/Fırlat, Dash, Emote.',
+             hide:['rs','dpad','lt','lb','rt','rb'],
+             labels:{A:'Al / Bırak', X:'Doğra / Fırlat', B:'Dash', Y:'Emote'}},
+    itt:    {name:'It Takes Two', ic:'💞', a:'#3dd6c6', b:'#ff7ab6', steam:true,
+             desc:'İki çubuk, Zıpla, Dash, Etkileşim, Halat, yetenekler.',
+             hide:['dpad'],
+             labels:{A:'Zıpla', X:'Dash', Y:'Etkileşim', B:'İptal', RB:'Halat', LT:'Yetenek', RT:'Yetenek'}},
+    pummel: {name:'Pummel Party', ic:'🥊', a:'#ff4dd2', b:'#7c5cff', steam:true,
+             desc:'Mini oyuna göre "Düzen" tuşuyla hızlı geçiş.',
+             hide:['dpad'], labels:{}, subs:true}
+  };
+  // Pummel Party mini oyunlari icin hizli duzenler
+  const SUBS = [
+    {name:'Hepsi',     hide:[]},
+    {name:'Çubuk + A', hide:['rs','bB','bX','bY','lt','lb','rt','rb']},
+    {name:'Dev A',     hide:['ls','rs','bB','bX','bY','lt','lb','rt','rb'], cls:'giantA'},
+    {name:'2 Çubuk',   hide:['face','lt','lb','rt','rb']}
+  ];
+  const PARTS = ['ls','rs','dpad','lt','lb','rt','rb','face','bA','bB','bX','bY'];
+  if (NATIVE){
+    Object.assign(MODES.oc2,    {name:'Mutfak Kaosu', steam:false, desc:'Yemek co-op oyunları için: büyük çubuk, Al/Bırak, Doğra/Fırlat, Dash.'});
+    Object.assign(MODES.itt,    {name:'Macera Co-op', steam:false, desc:'İki kişilik macera oyunları: iki çubuk, Zıpla, Dash, Etkileşim.'});
+    Object.assign(MODES.pummel, {name:'Parti Oyunları', steam:false, desc:'Mini oyun partileri: "Düzen" tuşuyla hızlı geçiş.'});
+  }
+
+  // ---------------------------------------------------------------- ayarlar
+  const SETTINGS = [
+    {k:'input', label:'Giriş türü', hint:'Klavye: oyun gamepad görmezse (en fazla 2 kişi)', opts:[['pad','Gamepad'],['kb','Klavye']]},
+    {k:'float', label:'Serbest sol çubuk', hint:'Sol tarafta nereye dokunursan orada açılır', opts:[['1','Açık'],['0','Kapalı']]},
+    {k:'size',  label:'Tuş boyutu', opts:[['0.85','Küçük'],['1','Orta'],['1.15','Büyük']]},
+    {k:'lefty', label:'Solak modu', hint:'Çubuk ve tuşların yeri değişir', opts:[['0','Kapalı'],['1','Açık']]},
+    {k:'sound', label:'Tık sesi', hint:'Sessiz moddaki iPhone\'da duyulmaz', opts:[['1','Açık'],['0','Kapalı']]},
+    {k:'turbo', label:'Turbo tuşu', hint:'Basılı tutunca seri basar', opts:[['','Yok'],['A','A'],['X','X'],['B','B']]},
+    {k:'gyro',  label:'Gyro nişan', hint:'Telefonu çevirerek sağ çubuk', opts:[['0','Kapalı'],['1','Açık']], sensor:true},
+    {k:'gsens', label:'Gyro hassasiyeti', opts:[['0.6','Düşük'],['1','Orta'],['1.7','Yüksek']]},
+    {k:'ginv',  label:'Gyro yönleri', hint:'Ters gelirse değiştir', opts:[['0','Normal'],['1','Dikey ters'],['2','Yatay ters'],['3','İkisi']]},
+    {k:'shake', label:'Salla = A', hint:'Hızlı basma mini oyunları için', opts:[['0','Kapalı'],['1','Açık']], sensor:true}
+  ];
+  const DEF = {input:'pad', float:'1', size:'1', lefty:'0', sound:'1', turbo:'', gyro:'0', gsens:'1', ginv:'0', shake:'0'};
+  const S = Object.assign({}, DEF, store.get('settings', {}));
+  let mode = 'full', sub = 0;
+
+  function cls(){
+    const m = MODES[mode];
+    const hide = new Set(m.hide);
+    let extra = '';
+    if (m.subs){ SUBS[sub].hide.forEach(h => hide.add(h)); extra = SUBS[sub].cls || ''; }
+    PARTS.forEach(id => $(id).classList.toggle('hide', hide.has(id)));
+    pad.className = ['m-' + mode, extra, S.float === '1' && !hide.has('ls') ? 'floaton' : '',
+                     hide.has('dpad') ? 'nodpad' : '', S.lefty === '1' ? 'lefty' : ''].join(' ');
+    pad.style.setProperty('--sz', S.size);
+    $('sub').classList.toggle('hide', !m.subs);
+    $('sub').textContent = m.subs ? '⇆ ' + SUBS[sub].name : '';
+  }
+
+  function resetInputs(){
+    held.clear(); axes.lx = axes.ly = axes.rx = axes.ry = 0;
+    stopTurbo();
+    document.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
+    document.querySelectorAll('.knob').forEach(el => el.style.transform = '');
+    dirty();
+  }
+
+  function applyMode(k, save){
+    if (!MODES[k]) k = 'full';
+    mode = k; sub = 0;
+    const m = MODES[k];
+    document.querySelectorAll('[data-b]').forEach(el => { el.querySelector('.hn').textContent = m.labels[el.dataset.b] || ''; });
+    $('modename').textContent = m.name;
+    cls(); resetInputs();
+    if (save) store.set('mode', k);
+    sendCfg();
+  }
+
+  $('sub').addEventListener('click', () => { sub = (sub + 1) % SUBS.length; cls(); resetInputs(); click(); });
+
+  document.querySelectorAll('[data-b]').forEach(el => {
+    el.innerHTML = `<span class="lb">${el.textContent.trim()}</span><small class="hn"></small>`;
+  });
+
+  // ---------------------------------------------------------------- secici + ayarlar ekrani
+  const picker = $('picker'), cards = $('cards'), sets = $('sets');
+  function tab(t){
+    document.querySelectorAll('#ptabs div').forEach(d => d.classList.toggle('sel', d.dataset.tab === t));
+    cards.style.display = t === 'games' ? '' : 'none';
+    sets.classList.toggle('open', t === 'sets');
+  }
+  document.querySelectorAll('#ptabs div').forEach(d => d.addEventListener('click', () => tab(d.dataset.tab)));
+
+  function buildCards(){
+    cards.innerHTML = '';
+    Object.entries(MODES).forEach(([k, m]) => {
+      const c = document.createElement('div');
+      c.className = 'card' + (k === mode ? ' sel' : '');
+      c.style.setProperty('--a', m.a); c.style.setProperty('--b', m.b);
+      c.innerHTML = `<div class="ic">${m.ic}</div><div class="tx"><b>${m.name}</b><span>${m.desc}</span></div>` +
+                    (m.steam ? `<div class="go">▶ PC'de aç</div>` : '');
+      c.addEventListener('click', () => { applyMode(k, true); picker.classList.remove('open'); });
+      const go = c.querySelector('.go');
+      if (go) go.addEventListener('click', e => {
+        e.stopPropagation();
+        applyMode(k, true);
+        if (ws && ws.readyState === 1) ws.send(JSON.stringify({t:'launch', game:k}));
+        picker.classList.remove('open');
+      });
+      cards.appendChild(c);
+    });
+  }
+
+  function buildSets(){
+    sets.innerHTML = '<div id="notice"></div>';
+    SETTINGS.forEach(s => {
+      const r = document.createElement('div');
+      r.className = 'row';
+      r.innerHTML = `<label>${s.label}${s.hint ? `<small>${s.hint}</small>` : ''}</label><div class="seg">` +
+        s.opts.map(([v, t]) => `<div data-v="${v}" class="${S[s.k] === v ? 'sel' : ''}">${t}</div>`).join('') + '</div>';
+      r.querySelectorAll('.seg div').forEach(o => o.addEventListener('click', () => s.action ? s.action() : setSetting(s, o.dataset.v)));
+      sets.appendChild(r);
+    });
+  }
+
+  function notice(html){ const n = $('notice'); if (!n) return; n.innerHTML = html; n.style.display = html ? 'block' : 'none'; }
+
+  async function setSetting(s, v){
+    if (s.sensor && v === '1'){
+      const ok = await enableSensors();
+      if (!ok) return;
+    }
+    S[s.k] = v; store.set('settings', S);
+    buildSets(); cls();
+    if (s.k === 'input') sendCfg();
+    if (s.k === 'gyro' && v === '0'){ axes.rx = axes.ry = 0; dirty(); }
+  }
+
+  function openPicker(t){ buildCards(); buildSets(); tab(t || 'games'); picker.classList.add('open'); }
+  $('gear').addEventListener('click', () => openPicker());
+  $('pclose').addEventListener('click', () => picker.classList.remove('open'));
+
+  // ---------------------------------------------------------------- bildirim
+  let toastT = null;
+  function toast(msg){
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // ---------------------------------------------------------------- tik sesi + titresim
+  let actx = null;
+  function click(){
+    try { if (NATIVE) NATIVE.haptic(); else if (navigator.vibrate) navigator.vibrate(12); } catch(e){}
+    if (S.sound !== '1') return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      o.type = 'triangle'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(600, t + 0.03);
+      g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.05);
+    } catch(e){}
+  }
+
+  // ---------------------------------------------------------------- gonderim
+  function dirty(){
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; send(); });
+  }
+  function send(){
+    if (!ws || ws.readyState !== 1) return;
+    const r = v => Math.round(v * 1000) / 1000;
+    const msg = JSON.stringify({t:'s', lx:r(axes.lx), ly:r(axes.ly), rx:r(axes.rx), ry:r(axes.ry), b:[...held].sort()});
+    if (msg === lastSent) return;
+    lastSent = msg; ws.send(msg);
+  }
+  function sendCfg(){
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({t:'cfg', game:mode, input:S.input}));
+  }
+
+  // ---------------------------------------------------------------- baglanti
+  let rtt = null, pingT = null;
+  function setBadge(text, c){ badge.textContent = text; badge.className = c || ''; }
+  let fails = 0, retryT = null;
+  function connect(){
+    clearTimeout(retryT);
+    if (NATIVE && !host){ showConnect(); return; }
+    setBadge('Bağlanıyor…');
+    const proto = (location.protocol === 'https:' && !NATIVE) ? 'wss' : 'ws';
+    const my = new WebSocket(`${proto}://${host}/ws?k=${encodeURIComponent(key)}`);
+    ws = my;
+    let opened = false;
+    my.addEventListener('open', () => { opened = true; fails = 0; hideConnect(); });
+    my.addEventListener('close', () => {
+      if (ws !== my) return;
+      if (!opened && ++fails >= 3 && NATIVE){ showConnect('PC\'ye ulaşılamadı. PadMate PC\'de açık mı, aynı Wi-Fi\'de misin?'); return; }
+      retryT = setTimeout(connect, 1000);
+    });
+    ws.onopen = () => {
+      lastSent = '';
+      ws.send(JSON.stringify({t:'hello', id:clientId, game:mode, input:S.input}));
+      clearInterval(pingT);
+      pingT = setInterval(() => { if (ws.readyState === 1) ws.send(JSON.stringify({t:'ping', ts:performance.now(), rtt})); }, 2000);
+    };
+    ws.onmessage = e => {
+      const d = JSON.parse(e.data);
+      if (d.t === 'welcome'){
+        httpsPort = d.https; token = d.token || key;
+        pad.style.setProperty('--pc', d.color);
+        badge.dataset.p = d.player;
+        setBadge('Oyuncu ' + d.player, 'ok');
+        badge.style.color = d.color;
+        dirty();
+      } else if (d.t === 'pong'){
+        rtt = Math.round(performance.now() - d.ts);
+        setBadge(`Oyuncu ${badge.dataset.p} · ${rtt} ms`, rtt > 60 ? 'err' : 'ok');
+        if (rtt > 60 && !badge.dataset.warned){ badge.dataset.warned = 1; toast('Wi-Fi yavaş: PC\'ye yaklaş veya 5 GHz ağ kullan'); }
+      } else if (d.t === 'warn'){
+        toast(d.msg);
+        if (d.input && d.input !== S.input){ S.input = d.input; store.set('settings', S); buildSets(); }
+      } else if (d.t === 'toast'){
+        toast(d.msg);
+      } else if (d.t === 'error'){
+        setBadge(d.msg, 'err'); badge.dataset.fatal = 1;
+      }
+    };
+    ws.onclose = () => {
+      clearInterval(pingT);
+      if (!badge.dataset.fatal) setBadge('Yeniden bağlanıyor…', 'err');
+      badge.style.color = '';
+    };
+  }
+
+  // ---------------------------------------------------------------- baglanma ekrani (uygulama)
+  function showConnect(err){
+    $('connect').classList.add('open');
+    $('cErr').textContent = err || '';
+    if (host) $('cHost').value = host.replace(/:8080$/, '');
+    if (key) $('cKey').value = key;
+  }
+  function hideConnect(){ $('connect').classList.remove('open'); }
+  function usePC(h, k){
+    h = (h || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!h || !k){ $('cErr').textContent = 'Adres ve kod gerekli.'; return; }
+    if (!/:\d+$/.test(h)) h += ':8080';
+    host = h; key = k.trim(); fails = 0;
+    store.set('pc', {host, k:key});
+    $('cErr').textContent = 'Bağlanıyor…';
+    try { if (ws) { const old = ws; ws = null; old.close(); } } catch(e){}
+    connect();
+  }
+  function parseQR(text){
+    try { const u = new URL(text); const k = u.searchParams.get('k'); if (k) return {h:u.hostname + ':' + (u.port || '8080'), k}; } catch(e){}
+    return null;
+  }
+  $('cScan').addEventListener('click', async () => {
+    if (!NATIVE) return;
+    try {
+      const t = await NATIVE.scan();
+      const r = parseQR(t || '');
+      if (!r){ $('cErr').textContent = 'Bu bir PadMate QR kodu değil.'; return; }
+      usePC(r.h, r.k);
+    } catch(e){ $('cErr').textContent = 'Kamera açılamadı. Ayarlar > PadMate > Kamera iznini kontrol et.'; }
+  });
+  $('cGo').addEventListener('click', () => usePC($('cHost').value, $('cKey').value));
+  if (NATIVE) SETTINGS.unshift({k:'_pc', label:'Bağlı PC', hint:'Başka bir bilgisayara bağlan', opts:[['go','PC değiştir']], action:() => { picker.classList.remove('open'); showConnect(); }});
+
+  // ---------------------------------------------------------------- dugmeler + turbo
+  let turboT = null, turboName = null;
+  function stopTurbo(){ clearInterval(turboT); turboT = null; if (turboName){ held.delete(turboName); turboName = null; } }
+  document.querySelectorAll('[data-b]').forEach(el => {
+    const name = el.dataset.b, ids = new Set();
+    el.addEventListener('pointerdown', e => {
+      el.setPointerCapture(e.pointerId); ids.add(e.pointerId);
+      el.classList.add('on'); click(); keepAwake();
+      if (S.turbo && name === S.turbo){
+        stopTurbo(); turboName = name; held.add(name);
+        turboT = setInterval(() => { held.has(name) ? held.delete(name) : held.add(name); dirty(); }, 60);
+      } else held.add(name);
+      dirty();
+    });
+    const up = e => {
+      ids.delete(e.pointerId);
+      if (!ids.size){
+        if (turboName === name) stopTurbo();
+        held.delete(name); el.classList.remove('on'); dirty();
+      }
+    };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  });
+
+  // ---------------------------------------------------------------- analog cubuklar (sabit + serbest)
+  const sticks = {};
+  function stick(el, xk, yk, zone){
+    const knob = el.querySelector('.knob');
+    let id = null, cx = 0, cy = 0, R = 1, floating = false;
+    const st = {active:false};
+    sticks[xk] = st;
+    const sz = () => parseFloat(S.size) || 1;
+    function move(e){
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > R){ dx = dx / d * R; dy = dy / d * R; }
+      knob.style.transform = `translate(${dx / sz()}px,${dy / sz()}px)`;
+      axes[xk] = dx / R; axes[yk] = -dy / R;   // yukari = pozitif
+      dirty();
+    }
+    function begin(e, fl, cap){
+      id = e.pointerId; floating = fl; st.active = true; cap.setPointerCapture(id);
+      el.classList.add('on');
+      if (fl){
+        const w = el.offsetWidth, p = pad.getBoundingClientRect();
+        el.classList.add('float');
+        el.style.left = (e.clientX - p.left - w / 2) + 'px';
+        el.style.top = (e.clientY - p.top - w / 2) + 'px';
+        el.style.bottom = 'auto'; el.style.right = 'auto';
+        cx = e.clientX; cy = e.clientY; R = w * sz() * 0.34;
+      } else {
+        const r = el.getBoundingClientRect();
+        cx = r.left + r.width / 2; cy = r.top + r.height / 2; R = r.width * 0.34;
+      }
+      move(e); keepAwake();
+    }
+    function end(e){
+      if (e.pointerId !== id) return;
+      id = null; st.active = false; el.classList.remove('on', 'float');
+      el.style.left = el.style.top = el.style.bottom = el.style.right = '';
+      knob.style.transform = ''; axes[xk] = 0; axes[yk] = 0; dirty();
+    }
+    const isFloat = () => zone && pad.classList.contains('floaton');
+    el.addEventListener('pointerdown', e => { if (id === null && !isFloat()) begin(e, false, el); });
+    if (zone) zone.addEventListener('pointerdown', e => { if (id === null && isFloat()) begin(e, true, zone); });
+    [el, zone].filter(Boolean).forEach(t => {
+      t.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
+      t.addEventListener('pointerup', end);
+      t.addEventListener('pointercancel', end);
+    });
+  }
+  stick($('ls'), 'lx', 'ly', $('lzone'));
+  stick($('rs'), 'rx', 'ry', null);
+
+  // ---------------------------------------------------------------- D-pad
+  (() => {
+    const el = $('dpad');
+    const parts = {UP:el.querySelector('.u'), DOWN:el.querySelector('.d'), LEFT:el.querySelector('.l'), RIGHT:el.querySelector('.r')};
+    let id = null, last = '';
+    function set(dir){
+      const k = [...dir].sort().join();
+      if (k && k !== last) click();
+      last = k;
+      for (const [n, node] of Object.entries(parts)){
+        const on = dir.has(n);
+        node.classList.toggle('on', on);
+        on ? held.add(n) : held.delete(n);
+      }
+      dirty();
+    }
+    function calc(e){
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - (r.left + r.width/2)) / (r.width/2);
+      const y = (e.clientY - (r.top + r.height/2)) / (r.height/2);
+      const s = new Set();
+      if (Math.hypot(x, y) < 0.18) return s;
+      if (y < -0.35) s.add('UP');
+      if (y > 0.35) s.add('DOWN');
+      if (x < -0.35) s.add('LEFT');
+      if (x > 0.35) s.add('RIGHT');
+      return s;
+    }
+    el.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; el.setPointerCapture(id); set(calc(e)); keepAwake(); });
+    el.addEventListener('pointermove', e => { if (e.pointerId === id) set(calc(e)); });
+    const end = e => { if (e.pointerId === id){ id = null; set(new Set()); } };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  })();
+
+  // ---------------------------------------------------------------- gyro + sallama
+  let sensorsOn = false, lastShake = 0;
+  async function enableSensors(){
+    if (!window.isSecureContext && !NATIVE){
+      const url = httpsPort ? `https://${location.hostname}:${httpsPort}/?k=${encodeURIComponent(token || key)}` : null;
+      notice('Gyro ve sallama için tarayıcı güvenli bağlantı istiyor. ' +
+             (url ? `<a href="${url}">Güvenli moda geç →</a> (bir kez "güvenli değil" uyarısında "devam et" de; ayarları orada tekrar seç)`
+                  : 'PC\'de cryptography paketi kurulu olmalı.'));
+      return false;
+    }
+    try {
+      if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission){
+        const r = await DeviceMotionEvent.requestPermission();
+        if (r !== 'granted'){ notice('Hareket sensörü izni verilmedi. Safari ayarlarından izin ver.'); return false; }
+      }
+    } catch(e){ notice('Sensör izni alınamadı: ' + e.message); return false; }
+    if (!sensorsOn){ window.addEventListener('devicemotion', onMotion); sensorsOn = true; }
+    notice('');
+    return true;
+  }
+  function onMotion(e){
+    // Sallama -> A'ya kisa basis
+    if (S.shake === '1' && e.acceleration){
+      const a = e.acceleration, m = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+      const now = performance.now();
+      if (m > 17 && now - lastShake > 220){
+        lastShake = now; held.add('A'); $('bA').classList.add('on'); dirty();
+        setTimeout(() => { held.delete('A'); $('bA').classList.remove('on'); dirty(); }, 70);
+      }
+    }
+    // Gyro -> sag cubuk (sag cubuga dokunulmuyorsa)
+    if (S.gyro === '1' && e.rotationRate && !(sticks.rx && sticks.rx.active)){
+      const ang = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 90;
+      const sgn = (ang === 90) ? 1 : -1;
+      const k = parseFloat(S.gsens) / 90, dz = 2.5;
+      const dead = v => Math.abs(v) < dz ? 0 : v;
+      let x = -dead(e.rotationRate.beta || 0) * sgn * k;
+      let y = dead(e.rotationRate.gamma || 0) * sgn * k;
+      if (S.ginv === '1' || S.ginv === '3') y = -y;
+      if (S.ginv === '2' || S.ginv === '3') x = -x;
+      axes.rx = Math.max(-1, Math.min(1, x)); axes.ry = Math.max(-1, Math.min(1, y));
+      dirty();
+    }
+  }
+
+  // ---------------------------------------------------------------- ekran / dokunma
+  let wl = null;
+  async function keepAwake(){
+    if (NATIVE) return;  // uygulamada ekran kilidi native olarak kapali
+    try { if ('wakeLock' in navigator && !wl){ wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => wl = null); } } catch(e){}
+  }
+  document.addEventListener('touchmove', e => { if (!e.target.closest('#picker')) e.preventDefault(); }, {passive:false});
+  ['gesturestart','contextmenu'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') keepAwake();
+    else resetInputs();  // tuslar takili kalmasin
+  });
+
+  // ---------------------------------------------------------------- acilis
+  const saved = store.get('mode', null);
+  applyMode(MODES[saved] ? saved : 'full', false);
+  connect();
+  if (!MODES[saved]) openPicker();
+  if (S.gyro === '1' || S.shake === '1'){
+    // Izin gerektirmeyen tarayicilarda (Android) dogrudan acilir; iPhone'da ayarlardan tekrar acmak gerekir
+    if ((window.isSecureContext || NATIVE) && !(typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission)) enableSensors();
+    else { S.gyro = S.shake = '0'; }
+  }
+})();
+</script>
+</body>
+</html>

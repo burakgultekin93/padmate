@@ -1,0 +1,8 @@
+node_modules/
+app/ios/
+app/www/app.js
+pc/.venv*/
+pc/build/
+pc/dist/
+__pycache__/
+*.spec

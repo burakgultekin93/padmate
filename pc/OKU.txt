@@ -1,0 +1,35 @@
+PADMATE - KURULUM (Windows)
+
+A) HIZLI BASLANGIC
+1) Python 3 kurulu olmali (python.org, kurarken "Add python.exe to PATH" isaretli).
+2) run.bat'a cift tikla. Ilk seferde paketler kurulur; ViGEmBus surucu penceresi cikarsa onayla
+   (gerekirse PC'yi yeniden baslat). Guvenlik duvari sorarsa "Ozel ag"a izin ver.
+3) Acilan sayfadaki QR'i telefonla okut (ayni Wi-Fi). Telefonu yatay cevir.
+4) Telefonda Paylas > Ana Ekrana Ekle: sonraki seferlerde QR'siz, ikondan acilir.
+
+B) TEK DOSYA .EXE (istege bagli)
+build_exe.bat'a cift tikla -> dist\PadMate.exe olusur.
+Exe siyah pencere acmaz, saatin yaninda ikon olarak calisir (sag tik: QR sayfasi / Cikis).
+
+C) OZELLIKLER
+- Oyun secimi (⚙ > Oyun): Tam Gamepad, Overcooked 2, It Takes Two, Pummel Party.
+  "PC'de ac" tusu oyunu Steam'den baslatir.
+- Pummel Party'de ust bardaki "Duzen" tusu: Hepsi / Cubuk + A / Dev A / 2 Cubuk.
+- Ayarlar (⚙ > Ayarlar): Gamepad/Klavye, serbest sol cubuk, tus boyutu, solak modu,
+  tik sesi, turbo tusu, gyro nisan, salla = A.
+- Kopan telefon 60 sn icinde donerse ayni oyuncu numarasini alir; oyun oyuncuyu dusurmez.
+- Her oyuncunun rengi var (1 mavi, 2 kirmizi, 3 yesil, 4 sari); PC sayfasinda da gorunur.
+- Ust bardaki ms degeri gecikmedir; 60 ms ustu kirmizi olur.
+
+D) KLAVYE MODU
+En fazla 2 oyuncu. Oyun penceresi onde/secili olmali.
+- Overcooked 2: 1. oyuncu WASD + Sol Shift (al) + Sol Ctrl (dogra) + Sol Alt (dash) + E,
+                2. oyuncu Oklar + Sag Shift + Sag Ctrl + Sag Alt (AltGr) + I.
+- Diger oyunlar: 1. oyuncu WASD, Bosluk, Q, Sol Shift, E, F; sag cubuk fareyi oynatir,
+  RT sol tik, LT sag tik. 2. oyuncu Overcooked'daki sag set.
+Tuslari server.py icindeki KEYMAPS bolumunden degistirebilirsin.
+
+E) GYRO / SALLAMA
+Tarayicilar bunun icin guvenli (https) baglanti ister. PC sayfasinda "Gyro / Sallama" sekmesindeki
+QR'i okut, telefonda bir kez cikan "guvenli degil" uyarisinda "devam et" de. Sertifika bu PC'nin
+kendi urettigi sertifikadir. Ayarlari o sayfada yeniden secmen gerekir.

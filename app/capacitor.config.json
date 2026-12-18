@@ -1,0 +1,11 @@
+{
+  "appId": "com.burakgultekin.padmate",
+  "appName": "PadMate",
+  "webDir": "www",
+  "backgroundColor": "#06070f",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#06070f"
+  }
+}
