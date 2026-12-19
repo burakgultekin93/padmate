@@ -60,10 +60,20 @@ def main():
         icon.stop()
         os._exit(0)  # sanal gamepad'ler surec bitince kaldirilir
 
+    def restart_admin(icon, item):
+        import ctypes, sys
+        exe = sys.executable
+        params = "" if getattr(sys, "frozen", False) else f'"{os.path.abspath(__file__)}"'
+        if ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, params, None, 1) > 32:
+            icon.stop()
+            os._exit(0)
+
     icon = pystray.Icon(
         "PadMate", make_icon(), "PadMate",
         menu=pystray.Menu(
             pystray.MenuItem("QR sayfasını aç", open_host, default=True),
+            pystray.MenuItem("Yönetici olarak yeniden başlat (klavye modu için)", restart_admin,
+                             visible=lambda item: server.is_admin() is False),
             pystray.MenuItem("Çıkış", quit_app),
         ),
     )

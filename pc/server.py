@@ -145,11 +145,18 @@ class WinInput:
             _fields_ = [("type", wintypes.DWORD), ("u", _U)]
 
         self.ct, self.INPUT, self.KEYBDINPUT, self.MOUSEINPUT = ctypes, INPUT, KEYBDINPUT, MOUSEINPUT
-        self.send = ctypes.windll.user32.SendInput
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        self.send = user32.SendInput
         self.send.argtypes = (wintypes.UINT, ctypes.POINTER(INPUT), ctypes.c_int)
+        self.send.restype = wintypes.UINT
+        self.failures = 0
+        self.last_error = 0
 
     def _go(self, inp):
-        self.send(1, self.ct.byref(inp), self.ct.sizeof(inp))
+        if self.send(1, self.ct.byref(inp), self.ct.sizeof(inp)) != 1:
+            self.failures += 1
+            self.last_error = self.ct.get_last_error()
+            print(f"SendInput basarisiz (hata {self.last_error})")
 
     def key(self, name, down):
         sc, ext = SC[name]
@@ -175,6 +182,17 @@ try:
 except Exception as e:
     print(f"Klavye modu kullanilamiyor: {e}")
     INPUT = FakeInput()
+
+
+def is_admin():
+    """PadMate yonetici olarak mi calisiyor? (Windows disinda None)"""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except Exception:
+        return None
 
 
 def clamp(v, lo=-1.0, hi=1.0):
@@ -221,6 +239,8 @@ class Player:
         self.input = mode
         if mode == "kb":
             self.pad = None  # sanal gamepad'i cikar; oyun bu oyuncuyu klavyeden alacak
+            import gc
+            gc.collect()  # nesne hemen silinsin ki gamepad oyundan da kalksin
         else:
             self.ensure_pad()
 
@@ -542,8 +562,14 @@ async def ws_handler(request):
                 player.apply(d)
             elif t == "cfg":
                 player.set_game(d.get("game"))
+                was = player.input
                 try:
                     player.set_input(d.get("input", player.input))
+                    if player.input == "kb" and was != "kb":
+                        tip = "Klavye modu açık: tuşlar PC'de önde olan pencereye gider, oyun penceresine bir kez tıkla."
+                        if is_admin() is False:
+                            tip += " Tepki yoksa PadMate'i yönetici olarak başlat (saatin yanındaki ikon)."
+                        await ws.send_json({"t": "toast", "msg": tip})
                 except ValueError as e:
                     await ws.send_json({"t": "warn", "msg": str(e), "input": player.input})
                 except Exception as e:
