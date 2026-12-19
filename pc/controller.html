@@ -49,15 +49,16 @@
   #dpad .r{right:0;top:10vh;width:12vh;height:10vh}
   #dpad .c{left:9.6vh;top:9.6vh;width:10.8vh;height:10.8vh;border:0;border-radius:0}
   /* ABXY - Xbox renkleri */
-  #face{right:4vw;bottom:6vh;width:40vh;height:40vh}
-  #face .btn{position:absolute;width:15vh;height:15vh;font-size:6vh}
+  #face{right:4vw;bottom:6vh;width:46vh;height:46vh}
+  #face::before{content:"";position:absolute;inset:-5vh}  /* tuslarin cevresi de dokunma alani */
+  #face .btn{position:absolute;width:18vh;height:18vh;font-size:7vh;pointer-events:none}
   #face .btn .lb{color:var(--c);text-shadow:0 0 1.5vh color-mix(in srgb,var(--c) 60%,transparent)}
   #face .btn.on{background:var(--c)}#face .btn.on .lb{color:#fff;text-shadow:none}
-  #bA{--c:#3ccf6e;left:12.5vh;bottom:0}#bB{--c:#ff5a52;right:0;top:12.5vh}#bX{--c:#4c8dff;left:0;top:12.5vh}#bY{--c:#ffc83a;left:12.5vh;top:0}
+  #bA{--c:#3ccf6e;left:14vh;bottom:0}#bB{--c:#ff5a52;right:0;top:14vh}#bX{--c:#4c8dff;left:0;top:14vh}#bY{--c:#ffc83a;left:14vh;top:0}
   /* Omuz tuslari */
-  #lt{left:3vw;top:3vh}#lb{left:calc(3vw + 20vh);top:3vh}
-  #rt{right:3vw;top:3vh}#rb{right:calc(3vw + 20vh);top:3vh}
-  #lt,#lb,#rt,#rb{width:18vh;height:12vh;border-radius:2.2vh 2.2vh 3.5vh 3.5vh;font-size:3.4vh}
+  #lt{left:3vw;top:3vh}#lb{left:calc(3vw + 21vh * var(--fs,1));top:3vh}
+  #rt{right:3vw;top:3vh}#rb{right:calc(3vw + 21vh * var(--fs,1));top:3vh}
+  #lt,#lb,#rt,#rb{width:calc(19vh * var(--fs,1));height:calc(13vh * var(--fs,1));border-radius:2.2vh 2.2vh 3.5vh 3.5vh;font-size:3.4vh}
   #lt,#rt{border-radius:3.5vh 3.5vh 2.2vh 2.2vh}
   /* Ust orta */
   #top{left:50%;top:3vh;transform:translateX(-50%);display:flex;gap:1.8vh;align-items:center;padding:1vh;border-radius:5vh;
@@ -114,7 +115,8 @@
 
   /* ---- v3 eklemeleri ---- */
   .hide{display:none!important}
-  #ls,#rs,#face,#dpad{transform:scale(var(--sz,1))}
+  #ls,#rs,#dpad{transform:scale(var(--ss,1))}
+  #face{transform:scale(var(--fs,1))}
   #ls,#rs{transform-origin:bottom left}#face{transform-origin:bottom right}#dpad{transform-origin:bottom center}
   .stick.float{transform-origin:center center!important}
   #lzone{position:absolute;left:0;top:18vh;bottom:0;width:34vw;display:none;z-index:1}
@@ -175,6 +177,27 @@
   #connect .sec{font-size:3vh;font-weight:800;padding:2vh 3vh;border-radius:2.2vh;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;text-align:center;white-space:nowrap}
   #connect .help{font-size:2.3vh;color:#8d98bb;line-height:1.45}
   #connect .err{color:#ff9a94;font-size:2.5vh;min-height:3vh}
+
+
+  /* Harf tuslari/cubuklar buyudukce sag cubuk ve d-pad yer acar */
+  #pad{--shift:max(0vh, calc((var(--fs,1) - 1.1) * 46vh + (var(--ss,1) - 1) * 38vh))}
+  #rs{left:calc(50% + 3vh - var(--shift))}
+  #dpad{left:calc(50% - 31vh - var(--shift))}
+  .lefty #rs{left:auto;right:calc(50% + 3vh - var(--shift))}
+  .lefty #dpad{left:auto;right:calc(50% - 31vh - var(--shift))}
+  /* Oyun ici boyut paneli */
+  #sizer{display:none;position:fixed;left:50%;top:15vh;transform:translateX(-50%);z-index:30;width:min(80vw,92vh);padding:2.4vh 3.2vh;border-radius:3vh;
+    background:rgba(16,19,34,.88);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 2vh 6vh rgba(0,0,0,.5)}
+  #sizer.open{display:block}
+  #sizer,#sizer *{touch-action:manipulation}
+  #sizer b{display:block;font-size:3.2vh;margin-bottom:1.4vh}
+  #sizer label{display:flex;align-items:center;gap:2vh;font-size:2.8vh;font-weight:700;margin:1.2vh 0}
+  #sizer label span{width:24vh;flex:none}
+  #sizer input[type=range]{flex:1;height:6vh;accent-color:var(--acc)}
+  #sizer .rw{display:flex;gap:2vh;justify-content:flex-end;margin-top:1.6vh}
+  #sizer .rw div{font-size:2.8vh;font-weight:800;padding:1.4vh 3vh;border-radius:2vh;cursor:pointer;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)}
+  #sizer .rw #szOk{background:linear-gradient(135deg,#6c8cff,#a78bfa);border-color:transparent}
+  #rsz{min-width:7.5vh;padding:0;font-size:3.4vh}
 </style>
 </head>
 <body>
@@ -187,6 +210,12 @@
   <div id="pclose">Kapat</div>
 </div>
 <div id="toast"></div>
+<div id="sizer">
+  <b>Boyut ayarı</b>
+  <label><span>Harf tuşları</span><input type="range" id="fsR" min="0.8" max="1.7" step="0.05"></label>
+  <label><span>Çubuklar</span><input type="range" id="ssR" min="0.8" max="1.4" step="0.05"></label>
+  <div class="rw"><div id="szReset">Varsayılan</div><div id="szOk">Tamam</div></div>
+</div>
 <div id="connect">
   <div class="brand"><img src="icon.png" alt=""><h1>PadMate</h1><p>Telefonun, PC'nin gamepad'i</p></div>
   <div class="box">
@@ -209,6 +238,7 @@
   <div id="top" class="abs">
     <div class="btn sm" data-b="BACK">Back</div>
     <div id="gear" class="btn sm">⚙</div>
+    <div id="rsz" class="btn sm">⤢</div>
     <div id="badge">Bağlanıyor…</div>
     <div id="sub" class="btn sm hide">Düzen</div>
     <div class="btn sm" data-b="START">Start</div>
@@ -232,6 +262,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   const held = new Set();
+  const pressIds = new Map(), faceMap = new Map();
+  const resetters = [];  // cubuk ve d-pad'in ic durumunu sifirlayan fonksiyonlar  // dugme -> basan parmaklar, ABXY parmak -> dugme
   const axes = {lx:0, ly:0, rx:0, ry:0};
   let ws = null, lastSent = '', queued = false, httpsPort = null, token = '';
   const pad = $('pad'), badge = $('badge');
@@ -281,7 +313,7 @@
   const SETTINGS = [
     {k:'input', label:'Giriş türü', hint:'Klavye: oyun gamepad görmezse (en fazla 2 kişi)', opts:[['pad','Gamepad'],['kb','Klavye']]},
     {k:'float', label:'Serbest sol çubuk', hint:'Sol tarafta nereye dokunursan orada açılır', opts:[['1','Açık'],['0','Kapalı']]},
-    {k:'size',  label:'Tuş boyutu', opts:[['0.85','Küçük'],['1','Orta'],['1.15','Büyük']]},
+    {k:'_size', label:'Tuş ve çubuk boyutu', hint:'Oyun içinde ⤢ tuşuyla da ayarlanır', opts:[['go','Ayarla']], action:() => { picker.classList.remove('open'); openSizer(); }},
     {k:'lefty', label:'Solak modu', hint:'Çubuk ve tuşların yeri değişir', opts:[['0','Kapalı'],['1','Açık']]},
     {k:'sound', label:'Tık sesi', hint:'Sessiz moddaki iPhone\'da duyulmaz', opts:[['1','Açık'],['0','Kapalı']]},
     {k:'turbo', label:'Turbo tuşu', hint:'Basılı tutunca seri basar', opts:[['','Yok'],['A','A'],['X','X'],['B','B']]},
@@ -290,8 +322,10 @@
     {k:'ginv',  label:'Gyro yönleri', hint:'Ters gelirse değiştir', opts:[['0','Normal'],['1','Dikey ters'],['2','Yatay ters'],['3','İkisi']]},
     {k:'shake', label:'Salla = A', hint:'Hızlı basma mini oyunları için', opts:[['0','Kapalı'],['1','Açık']], sensor:true}
   ];
-  const DEF = {input:'pad', float:'1', size:'1', lefty:'0', sound:'1', turbo:'', gyro:'0', gsens:'1', ginv:'0', shake:'0'};
+  const DEF = {input:'pad', float:'1', fs:'1.1', ss:'1', lefty:'0', sound:'1', turbo:'', gyro:'0', gsens:'1', ginv:'0', shake:'0'};
   const S = Object.assign({}, DEF, store.get('settings', {}));
+  if (S.size && !store.get('settings', {}).ss){ S.ss = S.size; }  // eski surumden gelen ayar
+  delete S.size;
   let mode = 'full', sub = 0;
 
   function cls(){
@@ -302,13 +336,16 @@
     PARTS.forEach(id => $(id).classList.toggle('hide', hide.has(id)));
     pad.className = ['m-' + mode, extra, S.float === '1' && !hide.has('ls') ? 'floaton' : '',
                      hide.has('dpad') ? 'nodpad' : '', S.lefty === '1' ? 'lefty' : ''].join(' ');
-    pad.style.setProperty('--sz', S.size);
+    pad.style.setProperty('--fs', S.fs);
+    pad.style.setProperty('--ss', S.ss);
     $('sub').classList.toggle('hide', !m.subs);
     $('sub').textContent = m.subs ? '⇆ ' + SUBS[sub].name : '';
   }
 
   function resetInputs(){
     held.clear(); axes.lx = axes.ly = axes.rx = axes.ry = 0;
+    pressIds.clear(); faceMap.clear();
+    resetters.forEach(f => f());
     stopTurbo();
     document.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
     document.querySelectorAll('.knob').forEach(el => el.style.transform = '');
@@ -519,27 +556,81 @@
   // ---------------------------------------------------------------- dugmeler + turbo
   let turboT = null, turboName = null;
   function stopTurbo(){ clearInterval(turboT); turboT = null; if (turboName){ held.delete(turboName); turboName = null; } }
+  function bDown(el, id){
+    const name = el.dataset.b;
+    let ids = pressIds.get(el);
+    if (!ids){ ids = new Set(); pressIds.set(el, ids); }
+    const first = !ids.size;
+    ids.add(id);
+    if (!first) return;
+    el.classList.add('on'); click(); keepAwake();
+    if (S.turbo && name === S.turbo){
+      stopTurbo(); turboName = name; held.add(name);
+      turboT = setInterval(() => { held.has(name) ? held.delete(name) : held.add(name); dirty(); }, 60);
+    } else held.add(name);
+    dirty();
+  }
+  function bUp(el, id){
+    const ids = pressIds.get(el);
+    if (!ids || !ids.has(id)) return;
+    ids.delete(id);
+    if (!ids.size){
+      const name = el.dataset.b;
+      if (turboName === name) stopTurbo();
+      held.delete(name); el.classList.remove('on'); dirty();
+    }
+  }
   document.querySelectorAll('[data-b]').forEach(el => {
-    const name = el.dataset.b, ids = new Set();
-    el.addEventListener('pointerdown', e => {
-      el.setPointerCapture(e.pointerId); ids.add(e.pointerId);
-      el.classList.add('on'); click(); keepAwake();
-      if (S.turbo && name === S.turbo){
-        stopTurbo(); turboName = name; held.add(name);
-        turboT = setInterval(() => { held.has(name) ? held.delete(name) : held.add(name); dirty(); }, 60);
-      } else held.add(name);
-      dirty();
-    });
-    const up = e => {
-      ids.delete(e.pointerId);
-      if (!ids.size){
-        if (turboName === name) stopTurbo();
-        held.delete(name); el.classList.remove('on'); dirty();
-      }
-    };
+    if (el.closest('#face')) return;  // ABXY asagida tek alan olarak
+    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); bDown(el, e.pointerId); });
+    const up = e => bUp(el, e.pointerId);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
+    el.addEventListener('lostpointercapture', up);
   });
+
+  // ABXY: tus kumesinin herhangi bir yerine dokununca en yakin tus basilir; parmak baska tusun ustune kayarsa o tusa gecer
+  (() => {
+    const face = $('face');
+    const visible = () => [...face.querySelectorAll('[data-b]')].filter(b => !b.classList.contains('hide'));
+    function nearest(e){
+      let best = null, bd = 1e9;
+      for (const b of visible()){
+        const r = b.getBoundingClientRect();
+        const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) - r.width / 2;
+        if (d < bd){ bd = d; best = b; }
+      }
+      return [best, bd];
+    }
+    face.addEventListener('pointerdown', e => {
+      const [b] = nearest(e);
+      if (!b) return;
+      face.setPointerCapture(e.pointerId);
+      faceMap.set(e.pointerId, b); bDown(b, e.pointerId);
+    });
+    face.addEventListener('pointermove', e => {
+      const cur = faceMap.get(e.pointerId);
+      if (!cur) return;
+      const [b, d] = nearest(e);
+      if (b && b !== cur && d < 0){ bUp(cur, e.pointerId); faceMap.set(e.pointerId, b); bDown(b, e.pointerId); }
+    });
+    const up = e => { const b = faceMap.get(e.pointerId); if (b){ faceMap.delete(e.pointerId); bUp(b, e.pointerId); } };
+    face.addEventListener('pointerup', up);
+    face.addEventListener('pointercancel', up);
+    face.addEventListener('lostpointercapture', up);
+  })();
+
+  // ---------------------------------------------------------------- oyun ici boyut paneli
+  function openSizer(){
+    $('fsR').value = S.fs; $('ssR').value = S.ss;
+    $('sizer').classList.add('open');
+  }
+  function setSize(k, v){ S[k] = String(v); store.set('settings', S); cls(); }
+  $('rsz').addEventListener('click', () => $('sizer').classList.contains('open') ? $('sizer').classList.remove('open') : openSizer());
+  $('fsR').addEventListener('input', e => setSize('fs', e.target.value));
+  $('ssR').addEventListener('input', e => setSize('ss', e.target.value));
+  $('szReset').addEventListener('click', () => { setSize('fs', DEF.fs); setSize('ss', DEF.ss); openSizer(); });
+  $('szOk').addEventListener('click', () => $('sizer').classList.remove('open'));
 
   // ---------------------------------------------------------------- analog cubuklar (sabit + serbest)
   const sticks = {};
@@ -548,7 +639,7 @@
     let id = null, cx = 0, cy = 0, R = 1, floating = false;
     const st = {active:false};
     sticks[xk] = st;
-    const sz = () => parseFloat(S.size) || 1;
+    const sz = () => parseFloat(S.ss) || 1;
     function move(e){
       let dx = e.clientX - cx, dy = e.clientY - cy;
       const d = Math.hypot(dx, dy);
@@ -573,12 +664,13 @@
       }
       move(e); keepAwake();
     }
-    function end(e){
-      if (e.pointerId !== id) return;
+    function release(){
       id = null; st.active = false; el.classList.remove('on', 'float');
       el.style.left = el.style.top = el.style.bottom = el.style.right = '';
       knob.style.transform = ''; axes[xk] = 0; axes[yk] = 0; dirty();
     }
+    function end(e){ if (e.pointerId === id) release(); }
+    resetters.push(() => { if (id !== null) release(); });
     const isFloat = () => zone && pad.classList.contains('floaton');
     el.addEventListener('pointerdown', e => { if (id === null && !isFloat()) begin(e, false, el); });
     if (zone) zone.addEventListener('pointerdown', e => { if (id === null && isFloat()) begin(e, true, zone); });
@@ -586,6 +678,7 @@
       t.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
       t.addEventListener('pointerup', end);
       t.addEventListener('pointercancel', end);
+      t.addEventListener('lostpointercapture', end);  // iOS bazen pointerup yerine yalnizca bunu gonderir
     });
   }
   stick($('ls'), 'lx', 'ly', $('lzone'));
@@ -624,6 +717,8 @@
     const end = e => { if (e.pointerId === id){ id = null; set(new Set()); } };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+    resetters.push(() => { if (id !== null){ id = null; set(new Set()); } });
   })();
 
   // ---------------------------------------------------------------- gyro + sallama
@@ -677,7 +772,15 @@
     if (NATIVE) return;  // uygulamada ekran kilidi native olarak kapali
     try { if ('wakeLock' in navigator && !wl){ wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => wl = null); } } catch(e){}
   }
-  document.addEventListener('touchmove', e => { if (!e.target.closest('#picker')) e.preventDefault(); }, {passive:false});
+  document.addEventListener('touchmove', e => { if (!e.target.closest('#picker,#sizer')) e.preventDefault(); }, {passive:false});
+  const allUp = e => {
+    if (e.touches && e.touches.length === 0 && (held.size || axes.lx || axes.ly || axes.rx || axes.ry || pressIds.size)){
+      if (S.gyro === '1') { const rx = axes.rx, ry = axes.ry; resetInputs(); axes.rx = rx; axes.ry = ry; }
+      else resetInputs();
+    }
+  };
+  document.addEventListener('touchend', allUp, {passive:true});
+  document.addEventListener('touchcancel', allUp, {passive:true});
   ['gesturestart','contextmenu'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') keepAwake();
